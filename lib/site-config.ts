@@ -9,8 +9,8 @@ export const siteConfig = {
   description:
     "Plataforma de recolocação profissional que conecta pessoas em busca de emprego a empresas com vagas abertas em todas as áreas: comércio e vendas, administrativo, educação, saúde, alimentação, logística e muito mais.",
 
-  // URL pública. Em produção, defina NEXT_PUBLIC_SITE_URL (ex.: https://ylempregabilidade.com.br)
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://yl-empregabilidade.vercel.app").replace(/\/$/, ""),
+  // URL pública (NEXT_PUBLIC_SITE_URL na Vercel; este é o padrão se a variável faltar)
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.ylempregabilidade.com.br").replace(/\/$/, ""),
 
   // Contato
   email: "ylempregabilidade@gmail.com",

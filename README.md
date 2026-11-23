@@ -4,7 +4,7 @@ Site e plataforma de recolocação profissional (todo contato com candidatos e e
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui · Magic UI · Supabase (Auth + Postgres + RLS) via `@supabase/ssr` · Vercel.
 
-- Produção: https://yl-empregabilidade.vercel.app (deploy automático a cada push na `main`)
+- Produção: https://www.ylempregabilidade.com.br (deploy automático a cada push na `main`). O endereço `yl-empregabilidade.vercel.app` continua existindo como endereço técnico da Vercel.
 
 ---
 
@@ -24,7 +24,7 @@ Sem as variáveis do Supabase, o site público funciona normalmente e as áreas 
 
 | Variável | Onde é usada |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | URL pública (canonical, Open Graph, sitemap, robots). Padrão: `https://yl-empregabilidade.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | URL pública (canonical, Open Graph, sitemap, robots). Valor em produção e padrão no código: `https://www.ylempregabilidade.com.br` |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública (anon). A integração da Vercel também pode criar `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, que o código aceita |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Só servidor.** Usada para excluir contas (LGPD) e pelo seed do admin. Nunca vai para o navegador |
@@ -39,7 +39,7 @@ O `.env.local` está no `.gitignore`.
 1. **Criar o banco pela Vercel:** projeto na Vercel → **Storage** → **Create** → **Supabase**. Conecte ao projeto `yl-empregabilidade`. As variáveis `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` são criadas sozinhas no projeto.
 2. **Criar as tabelas:** no painel do Supabase → **SQL Editor**, rode, em ordem, os arquivos de `supabase/migrations/` (`…0100_schema.sql`, `…0200_functions_triggers.sql`, `…0300_rls.sql`, `…0400_role_no_token.sql`, `…0500_remove_whatsapp.sql`, `…0600_areas_categorias.sql`). Com o Supabase CLI: `supabase link --project-ref <ref>` e `supabase db push`.
 3. **Autenticação** (Supabase → **Authentication**):
-   - **URL Configuration** → *Site URL*: `https://yl-empregabilidade.vercel.app`. *Redirect URLs*: `https://yl-empregabilidade.vercel.app/**` (depois, adicione também o domínio próprio: `https://ylempregabilidade.com.br/**`).
+   - **URL Configuration** → *Site URL*: `https://www.ylempregabilidade.com.br`. *Redirect URLs*: `https://www.ylempregabilidade.com.br/**` e `https://ylempregabilidade.com.br/**` (e, se quiser login nos previews da Vercel, `https://*-kelo7.vercel.app/**`). Os links dos e-mails usam o *Site URL*.
    - **Sign In / Providers → Email**: deixe **Confirm email** ligado.
    - **Emails → Templates**: cole o HTML de `supabase/templates/` em cada modelo (assuntos abaixo). Os links usam `{{ .SiteURL }}/auth/confirm/?token_hash=…`, que é o que o site espera.
 
@@ -150,11 +150,11 @@ O que é testado:
 ## 8. Deploy e domínio próprio
 
 - Cada push na `main` gera deploy automático na Vercel.
-- **Domínio** (ex.: `ylempregabilidade.com.br`, registrado no Registro.br):
-  1. Vercel → Project → **Settings → Domains → Add** → `ylempregabilidade.com.br` e `www.ylempregabilidade.com.br` (redirecione o `www` para o domínio raiz).
+- **Domínio:** `www.ylempregabilidade.com.br` é o endereço principal (registrado no Registro.br).
+  1. Vercel → Project → **Settings → Domains → Add** → `www.ylempregabilidade.com.br` (principal) e `ylempregabilidade.com.br` (redirecionando para o `www`).
   2. No **Registro.br → Editar zona / DNS**: crie o registro **A** do domínio raiz e o **CNAME** do `www` com os valores que a Vercel mostrar. O HTTPS é automático.
-  3. Atualize `NEXT_PUBLIC_SITE_URL` na Vercel e faça redeploy.
-  4. Supabase → Authentication → URL Configuration: troque o *Site URL* para o domínio novo e adicione `https://ylempregabilidade.com.br/**` nas *Redirect URLs*.
+  3. `NEXT_PUBLIC_SITE_URL` na Vercel = `https://www.ylempregabilidade.com.br`, e redeploy.
+  4. Supabase → Authentication → URL Configuration: *Site URL* = `https://www.ylempregabilidade.com.br`; *Redirect URLs* com `https://www.ylempregabilidade.com.br/**` e `https://ylempregabilidade.com.br/**`.
   5. Formspree: se a restrição de domínios estiver ativa, adicione o domínio novo.
 
 ## 9. Estrutura
