@@ -4,6 +4,7 @@ import { Mail } from "lucide-react"
 import { PageHeader } from "@/components/app/app-shell"
 import { ConfirmSubmit, SubmitButton } from "@/components/app/confirm-submit"
 import { FilterTabs } from "@/components/app/filter-tabs"
+import { LogoUpload } from "@/components/app/logo-upload"
 import { Card, EmptyState, Flash, StatusBadge } from "@/components/app/ui"
 import { setEmpresaStatus } from "@/app/admin/actions"
 import { requireRole } from "@/lib/auth"
@@ -15,11 +16,11 @@ export default async function AdminEmpresas({ searchParams }: { searchParams: Pr
   const sp = await searchParams
   let q = (await getServerSupabase())
     .from("empresas")
-    .select("id, nome, cnpj, responsavel, email, bairro, status, created_at, vagas(count)")
+    .select("*, vagas(count)")
     .order("created_at", { ascending: false })
   if (sp.status) q = q.eq("status", sp.status)
   const [, { data }] = await Promise.all([requireRole("admin"), q])
-  type Row = { id: string; nome: string; cnpj: string | null; responsavel: string; email: string; bairro: string | null; status: string; created_at: string; vagas: { count: number }[] }
+  type Row = { id: string; nome: string; cnpj: string | null; responsavel: string; email: string; bairro: string | null; status: string; created_at: string; logo_path: string | null; vagas: { count: number }[] }
   const rows = (data ?? []) as unknown as Row[]
   const back = `/admin/empresas/${sp.status ? `?status=${sp.status}` : ""}`
 
@@ -48,6 +49,9 @@ export default async function AdminEmpresas({ searchParams }: { searchParams: Pr
                   {e.cnpj ? `CNPJ ${e.cnpj} · ` : ""}
                   {e.bairro ? `${e.bairro} · ` : ""}cadastro em {formatDate(e.created_at)}
                 </p>
+                <div className="mt-3">
+                  <LogoUpload alvo="empresa" id={e.id} nome={e.nome} path={e.logo_path} tone="admin" compact />
+                </div>
                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
                   <Link href={`/admin/vagas/?empresa=${e.id}`} className="border-line inline-flex min-h-11 items-center rounded-full border bg-white px-4 font-semibold">
                     Ver vagas ({e.vagas?.[0]?.count ?? 0})

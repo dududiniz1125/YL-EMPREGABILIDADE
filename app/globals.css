@@ -224,7 +224,13 @@
 /* Celular: com o teclado aberto, a barra inferior das áreas logadas some
    para não cobrir o campo nem o botão de enviar. */
 @media (max-width: 1023px) {
+  /* volta com atraso: se a barra reaparecesse na hora em que o campo perde o
+     foco, ela "roubaria" o toque no botão de enviar que estava embaixo dela */
+  .app-bottom-nav {
+    transition: visibility 0s linear 0.4s;
+  }
   body:has(input:not([type="checkbox"]):not([type="radio"]):focus, textarea:focus, select:focus) .app-bottom-nav {
-    display: none;
+    visibility: hidden;
+    transition-delay: 0s;
   }
 }

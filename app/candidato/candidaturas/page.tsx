@@ -1,7 +1,9 @@
 import { Check } from "lucide-react"
 
 import { PageHeader } from "@/components/app/app-shell"
+import { EmpresaLogo } from "@/components/app/empresa-logo"
 import { ButtonLink, Card, EmptyState, StatusBadge, statusLabel } from "@/components/app/ui"
+import { getMarcas } from "@/lib/data"
 import { requireRole } from "@/lib/auth"
 import { formatDate, formatDateTime } from "@/lib/parse"
 import { getServerSupabase } from "@/lib/supabase/server"
@@ -15,7 +17,7 @@ export default async function CandidaturasPage() {
     requireRole("candidato"),
     supabase
       .from("candidaturas")
-      .select("id, status, created_at, vagas(titulo, area, bairro, entrevista_em, status), candidatura_eventos(status, created_at)")
+      .select("id, status, created_at, vaga_id, vagas(titulo, area, bairro, entrevista_em, status), candidatura_eventos(status, created_at)")
       .order("created_at", { ascending: false }),
   ])
 
@@ -23,10 +25,12 @@ export default async function CandidaturasPage() {
     id: string
     status: string
     created_at: string
+    vaga_id: string
     vagas: { titulo: string; area: string; bairro: string | null; entrevista_em: string | null; status: string } | null
     candidatura_eventos: { status: string; created_at: string }[]
   }
   const rows = (data ?? []) as unknown as Row[]
+  const marcas = await getMarcas(rows.map((r) => r.vaga_id))
 
   return (
     <>
@@ -42,8 +46,10 @@ export default async function CandidaturasPage() {
             return (
               <li key={c.id}>
                 <Card>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <EmpresaLogo nome={marcas.get(c.vaga_id)?.empresa} path={marcas.get(c.vaga_id)?.logo_path} />
+                    <div className="min-w-0 flex-1">
+                      {marcas.get(c.vaga_id)?.empresa && <p className="text-ink-soft truncate text-sm font-medium">{marcas.get(c.vaga_id)?.empresa}</p>}
                       <p className="text-sprout-deep text-sm font-semibold">{c.vagas?.area}</p>
                       <h2 className="text-ink text-xl font-semibold">{c.vagas?.titulo}</h2>
                       <p className="text-ink-soft text-sm">

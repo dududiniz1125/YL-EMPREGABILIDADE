@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation"
-import { Mail } from "lucide-react"
+import { Mail, MessageCircle } from "lucide-react"
 
 import { PageHeader } from "@/components/app/app-shell"
 import { ConfirmSubmit, SubmitButton } from "@/components/app/confirm-submit"
@@ -52,6 +52,9 @@ export default async function FichaCandidato({ params, searchParams }: { params:
             <a href={mail} className="bg-sprout-deep inline-flex min-h-11 items-center gap-2 rounded-full px-5 font-semibold text-white">
               <Mail className="size-4" aria-hidden /> Enviar e-mail
             </a>
+            <ButtonLink href={`/admin/mensagens/nova/?candidato=${c.id}`} tone="admin">
+              <MessageCircle className="size-4" aria-hidden /> Enviar mensagem
+            </ButtonLink>
             <ButtonLink href="/admin/candidatos/" tone="outline">← Lista</ButtonLink>
           </>
         }

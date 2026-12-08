@@ -1,7 +1,9 @@
+import Link from "next/link"
 import { Banknote, CalendarClock, MapPin, Users } from "lucide-react"
 
+import { EmpresaLogo } from "@/components/app/empresa-logo"
 import { Card, StatusBadge } from "@/components/app/ui"
-import type { Vaga } from "@/lib/data"
+import type { Marca, Vaga } from "@/lib/data"
 import { formatBRL, formatDateTime } from "@/lib/parse"
 
 export function VagaCard({
@@ -9,18 +11,34 @@ export function VagaCard({
   showStatus,
   children,
   extra,
+  marca,
+  href,
 }: {
   vaga: Pick<Vaga, "titulo" | "area" | "bairro" | "salario" | "entrevista_em" | "descricao" | "status" | "quantidade">
   showStatus?: boolean
   children?: React.ReactNode
   extra?: React.ReactNode
+  /** nome e logo da empresa (sem logo, mostra as iniciais) */
+  marca?: Marca | null
+  /** link do título (página da vaga) */
+  href?: string
 }) {
   return (
     <Card className="flex flex-col">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        {marca && <EmpresaLogo nome={marca.empresa} path={marca.logo_path} />}
+        <div className="min-w-0 flex-1">
+          {marca?.empresa && <p className="text-ink-soft truncate text-sm font-medium">{marca.empresa}</p>}
           <p className="text-sprout-deep text-sm font-semibold">{vaga.area}</p>
-          <h3 className="text-ink mt-0.5 text-xl font-semibold break-words">{vaga.titulo}</h3>
+          <h3 className="text-ink mt-0.5 text-xl font-semibold break-words">
+            {href ? (
+              <Link href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+                {vaga.titulo}
+              </Link>
+            ) : (
+              vaga.titulo
+            )}
+          </h3>
         </div>
         {showStatus && <StatusBadge status={vaga.status} />}
       </div>

@@ -33,7 +33,7 @@ export default defineConfig({
     // É o Chromium emulando tamanho/toque: não substitui um aparelho real com iOS 15.
     {
       name: "celular-pequeno",
-      testMatch: /e2e\/(cadastro-erros|candidato|empresa-fluxo|areas)\.spec\.ts/,
+      testMatch: /e2e\/(cadastro-erros|candidato|empresa-fluxo|areas|logos|mensagens)\.spec\.ts/,
       use: {
         viewport: { width: 320, height: 568 },
         deviceScaleFactor: 2,

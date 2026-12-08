@@ -37,7 +37,7 @@ O `.env.local` está no `.gitignore`.
 ## 3. Colocar o Supabase no ar (passo a passo)
 
 1. **Criar o banco pela Vercel:** projeto na Vercel → **Storage** → **Create** → **Supabase**. Conecte ao projeto `yl-empregabilidade`. As variáveis `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` são criadas sozinhas no projeto.
-2. **Criar as tabelas:** no painel do Supabase → **SQL Editor**, rode, em ordem, os arquivos de `supabase/migrations/` (`…0100_schema.sql`, `…0200_functions_triggers.sql`, `…0300_rls.sql`, `…0400_role_no_token.sql`, `…0500_remove_whatsapp.sql`, `…0600_areas_categorias.sql`, `…0700_vaga_empresa_nome.sql`). Com o Supabase CLI: `supabase link --project-ref <ref>` e `supabase db push`.
+2. **Criar as tabelas:** no painel do Supabase → **SQL Editor**, rode, em ordem, os arquivos de `supabase/migrations/` (`…0100_schema.sql`, `…0200_functions_triggers.sql`, `…0300_rls.sql`, `…0400_role_no_token.sql`, `…0500_remove_whatsapp.sql`, `…0600_areas_categorias.sql`, `…0700_vaga_empresa_nome.sql`, `…0800_logos.sql`, `…0900_mensagens.sql`). Os arquivos estão divididos em "Parte 1, 2…": no SQL Editor, rode uma parte de cada vez. Com o Supabase CLI: `supabase link --project-ref <ref>` e `supabase db push`.
 3. **Autenticação** (Supabase → **Authentication**):
    - **URL Configuration** → *Site URL*: `https://www.ylempregabilidade.com.br`. *Redirect URLs*: `https://www.ylempregabilidade.com.br/**` e `https://ylempregabilidade.com.br/**` (e, se quiser login nos previews da Vercel, `https://*-kelo7.vercel.app/**`). Os links dos e-mails usam o *Site URL*.
    - **Sign In / Providers → Email**: **Confirm email** está **desligado** (decisão do cliente): a conta já nasce ativa e a pessoa entra logo depois do cadastro. Se um dia religar, o site continua funcionando (mostra para entrar depois de confirmar).
@@ -88,6 +88,21 @@ No plano gratuito, o Supabase **pausa o projeto depois de cerca de uma semana se
 - **Provas são opcionais:** só as áreas com prova cadastrada (em /admin/provas) pedem prova. Nas outras, cadastro e candidatura funcionam normalmente, e os painéis mostram "sem prova" no lugar da nota.
 - Para regenerar o SQL da lista padrão: `node --import tsx scripts/gerar-sql-areas.ts`.
 
+### Logos das empresas (Supabase Storage)
+
+- Bucket **público só para leitura** `logos` (até 2 MB, JPG/PNG/WebP), criado pela migration `…0800_logos.sql`. Envio, troca e remoção: só a própria empresa (pasta `empresas/<id>/`) ou o admin (qualquer pasta, inclusive `vagas/<id>/` para vagas com o nome da empresa digitado).
+- A empresa envia em **Dados**; o admin envia/troca em **Empresas** (botão "Enviar logo") e na página de cada vaga (inclusive vaga sem conta de empresa).
+- O navegador recorta a imagem em quadrado (arrastar + zoom), reduz para 512×512 e envia em WebP (ou JPEG no Safari, que não gera WebP). Fotos do celular maiores que 2 MB são aceitas porque já chegam reduzidas; o arquivo salvo sempre tem menos de 2 MB.
+- O logo aparece no card e na página da vaga (candidato), nas candidaturas e no painel admin. Sem logo, aparecem as iniciais da empresa. O candidato vê nome e logo pela view `vagas_marca` (continua sem acesso à tabela `empresas`).
+
+### Mensagens (candidato ↔ equipe YL)
+
+- Tabelas `conversas` e `mensagens` (migration `…0900_mensagens.sql`). Uma conversa geral por candidato e uma por vaga. Só texto (até 2.000 caracteres).
+- RLS: candidato vê só as próprias conversas; admin vê todas; empresa não vê nada. Quem escreveu e de que lado (`de_admin`) vêm do login, nunca do formulário.
+- Candidato: aba **Mensagens** (e "Tirar dúvida com a YL" na página da vaga). Admin: caixa de entrada **Mensagens** com contador de não lidas, busca por nome e filtro "Não lidas"; também pode escrever primeiro pelo perfil do candidato.
+- Contador de "nova mensagem" nos menus. Atualiza em tempo real pelo **Supabase Realtime** (a migration coloca `mensagens` na publicação `supabase_realtime`). Se o tempo real não conectar, a conversa aberta confere novas mensagens a cada 15 s e o contador ao trocar de tela/voltar para a aba.
+- Não há e-mail de aviso (o projeto não tem SMTP próprio).
+
 ### Navegadores antigos e celulares pequenos
 
 - O Next.js 16 e o Tailwind 4 são feitos oficialmente para Safari 16.4+ e Chrome 111+. Para atender celulares mais antigos, o projeto compila para **Safari/iOS 15+, Chrome/Android 87+ e Samsung Internet 14+** (`browserslist` no `package.json`).
@@ -99,9 +114,9 @@ No plano gratuito, o Supabase **pausa o projeto depois de cerca de uma semana se
 
 | Papel | Área | O que pode |
 | --- | --- | --- |
-| `candidato` | `/candidato` | Ver e editar o próprio cadastro, fazer a provinha (uma vez por área), ver vagas **abertas**, se candidatar, acompanhar status, excluir a conta |
-| `empresa` | `/empresa` | Criar, editar e encerrar as **próprias** vagas (entram como pendentes), ver os inscritos das próprias vagas (nome, área, experiências, nota). O e-mail do candidato só aparece a partir da etapa **Entrevista** |
-| `admin` | `/admin` | Tudo: publicar vagas direto (para empresa cadastrada ou só com o nome da empresa), aprovar empresas e vagas, candidatos, candidaturas, provas, configurações do site, registro de ações |
+| `candidato` | `/candidato` | Ver e editar o próprio cadastro, fazer a provinha (uma vez por área), ver vagas **abertas**, se candidatar, acompanhar status, conversar com a equipe YL em **Mensagens**, excluir a conta |
+| `empresa` | `/empresa` | Criar, editar e encerrar as **próprias** vagas (entram como pendentes), enviar o logo da empresa, ver os inscritos das próprias vagas (nome, área, experiências, nota). O e-mail do candidato só aparece a partir da etapa **Entrevista** |
+| `admin` | `/admin` | Tudo: publicar vagas direto (para empresa cadastrada ou só com o nome da empresa), aprovar empresas e vagas, candidatos, candidaturas, provas, configurações do site, logos de qualquer empresa, caixa de entrada de mensagens, registro de ações |
 
 Quem garante isso é o banco (Row Level Security em todas as tabelas + função `is_admin()`). O site confere o papel no `proxy.ts`, em cada página e em cada server action. **Ninguém vira admin pelo site:** o papel `admin` só é dado pelo seed ou direto no banco.
 
@@ -118,7 +133,7 @@ Quem garante isso é o banco (Row Level Security em todas as tabelas + função 
 
 ## 6. Testes
 
-Os testes rodam contra um **Supabase de teste local** em Docker (Postgres + Auth + API + caixa de e-mail falsa), em `supabase/test-stack/`. As chaves desse ambiente são fictícias.
+Os testes rodam contra um **Supabase de teste local** em Docker (Postgres + Auth + API + Storage + Realtime + caixa de e-mail falsa), em `supabase/test-stack/`. As chaves desse ambiente são fictícias.
 
 ```bash
 npm run test:stack:up      # sobe o Supabase de teste e aplica as migrations
@@ -141,8 +156,8 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3100
 Os e-mails de teste aparecem em http://localhost:54324 (Mailpit).
 
 O que é testado:
-- **RLS:** candidato não lê nem edita outro candidato; candidato só vê vagas abertas; empresa não lê a tabela de candidatos nem inscritos de outras empresas; e-mail do candidato só a partir da entrevista; o banco não tem mais colunas de WhatsApp; empresa não aprova a própria vaga; prova sem gabarito para o candidato; visitante sem acesso; ninguém vira admin.
-- **E2E:** cadastro de candidato → confirmação → login → candidatura → status; empresa → admin aprova → vaga → admin aprova → candidato se inscreve → entrevista libera o e-mail do candidato; login do admin do seed + todas as telas + troca de senha; esqueci minha senha; acessos proibidos redirecionam para `/entrar`.
+- **RLS:** candidato não lê nem edita outro candidato; candidato só vê vagas abertas; empresa não lê a tabela de candidatos nem inscritos de outras empresas; e-mail do candidato só a partir da entrevista; o banco não tem mais colunas de WhatsApp; empresa não aprova a própria vaga; prova sem gabarito para o candidato; visitante sem acesso; ninguém vira admin; logos só pela própria empresa ou admin (pasta certa, tipo e tamanho); mensagens só do próprio candidato e do admin, sem empresa e sem se passar pela YL.
+- **E2E:** cadastro de candidato → confirmação → login → candidatura → status; empresa → admin aprova → vaga → admin aprova → candidato se inscreve → entrevista libera o e-mail do candidato; login do admin do seed + todas as telas + troca de senha; esqueci minha senha; acessos proibidos redirecionam para `/entrar`; envio, troca e remoção de logo (empresa e admin) e exibição para o candidato; chat candidato ↔ admin em tempo real, contador de não lidas, busca, conversa sobre vaga e plano B sem tempo real.
 
 ## 7. Backup do banco
 

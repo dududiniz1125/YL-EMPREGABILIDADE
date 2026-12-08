@@ -47,6 +47,26 @@
     "small": []
   },
   {
+    "name": "pequeno320-candidato-vaga",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-mensagens",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-conversa",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-nova-mensagem",
+    "overflowX": 0,
+    "small": []
+  },
+  {
     "name": "pequeno320-candidato-candidaturas",
     "overflowX": 0,
     "small": []
@@ -84,7 +104,9 @@
   {
     "name": "pequeno320-empresa-dados",
     "overflowX": 0,
-    "small": []
+    "small": [
+      "input \"\" 1px"
+    ]
   },
   {
     "name": "pequeno320-empresa-pendente",
@@ -93,6 +115,16 @@
   },
   {
     "name": "pequeno320-admin-inicio",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-mensagens",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-conversa",
     "overflowX": 0,
     "small": []
   },
@@ -119,7 +151,9 @@
   {
     "name": "pequeno320-admin-vaga",
     "overflowX": 0,
-    "small": []
+    "small": [
+      "input \"\" 1px"
+    ]
   },
   {
     "name": "pequeno320-admin-candidaturas",
@@ -204,6 +238,26 @@
     "small": []
   },
   {
+    "name": "mobile-candidato-vaga",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "mobile-candidato-mensagens",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "mobile-candidato-conversa",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "mobile-candidato-nova-mensagem",
+    "overflowX": 0,
+    "small": []
+  },
+  {
     "name": "mobile-candidato-candidaturas",
     "overflowX": 0,
     "small": []
@@ -241,7 +295,9 @@
   {
     "name": "mobile-empresa-dados",
     "overflowX": 0,
-    "small": []
+    "small": [
+      "input \"\" 1px"
+    ]
   },
   {
     "name": "mobile-empresa-pendente",
@@ -250,6 +306,16 @@
   },
   {
     "name": "mobile-admin-inicio",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "mobile-admin-mensagens",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "mobile-admin-conversa",
     "overflowX": 0,
     "small": []
   },
@@ -276,7 +342,9 @@
   {
     "name": "mobile-admin-vaga",
     "overflowX": 0,
-    "small": []
+    "small": [
+      "input \"\" 1px"
+    ]
   },
   {
     "name": "mobile-admin-candidaturas",
@@ -361,6 +429,26 @@
     "small": []
   },
   {
+    "name": "desktop-candidato-vaga",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "desktop-candidato-mensagens",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "desktop-candidato-conversa",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "desktop-candidato-nova-mensagem",
+    "overflowX": 0,
+    "small": []
+  },
+  {
     "name": "desktop-candidato-candidaturas",
     "overflowX": 0,
     "small": []
@@ -398,7 +486,9 @@
   {
     "name": "desktop-empresa-dados",
     "overflowX": 0,
-    "small": []
+    "small": [
+      "input \"\" 1px"
+    ]
   },
   {
     "name": "desktop-empresa-pendente",
@@ -407,6 +497,16 @@
   },
   {
     "name": "desktop-admin-inicio",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "desktop-admin-mensagens",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "desktop-admin-conversa",
     "overflowX": 0,
     "small": []
   },
@@ -433,7 +533,9 @@
   {
     "name": "desktop-admin-vaga",
     "overflowX": 0,
-    "small": []
+    "small": [
+      "input \"\" 1px"
+    ]
   },
   {
     "name": "desktop-admin-candidaturas",

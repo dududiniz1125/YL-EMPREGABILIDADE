@@ -1,12 +1,12 @@
 import { PageHeader } from "@/components/app/app-shell"
 import { SubmitButton } from "@/components/app/confirm-submit"
-import { btnClass, EmptyState, Flash, StatusBadge } from "@/components/app/ui"
+import { btnClass, ButtonLink, EmptyState, Flash, StatusBadge } from "@/components/app/ui"
 import { VagaCard } from "@/components/app/vaga-card"
 import { AreaOptions } from "@/components/forms/area-options"
 import { inputClass } from "@/components/forms/fields"
 import { candidatar } from "@/app/candidato/actions"
 import { requireRole } from "@/lib/auth"
-import { VAGA_COLS, type Vaga } from "@/lib/data"
+import { getMarcas, VAGA_COLS, type Vaga } from "@/lib/data"
 import { getPublicConfig } from "@/lib/public-config"
 import { getServerSupabase } from "@/lib/supabase/server"
 
@@ -22,6 +22,7 @@ export default async function VagasPage({ searchParams }: { searchParams: Promis
     q,
     supabase.from("candidaturas").select("vaga_id, status"),
   ])
+  const marcas = await getMarcas(((vagas ?? []) as Vaga[]).map((v) => v.id))
   const inscritas = new Map((minhas ?? []).map((c) => [c.vaga_id, c.status]))
   const back = `/candidato/vagas/?${new URLSearchParams({ ...(sp.area ? { area: sp.area } : {}), ...(sp.bairro ? { bairro: sp.bairro } : {}) })}`
 
@@ -47,7 +48,10 @@ export default async function VagasPage({ searchParams }: { searchParams: Promis
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
         {(vagas as Vaga[] | null)?.length ? (
           (vagas as Vaga[]).map((v) => (
-            <VagaCard key={v.id} vaga={v}>
+            <VagaCard key={v.id} vaga={v} marca={marcas.get(v.id) ?? null} href={`/candidato/vagas/${v.id}/`}>
+              <ButtonLink href={`/candidato/vagas/${v.id}/`} tone="outline">
+                Ver vaga
+              </ButtonLink>
               {inscritas.has(v.id) ? (
                 <span className="text-ink-soft inline-flex items-center gap-2 text-sm font-medium">
                   Você já se candidatou <StatusBadge status={inscritas.get(v.id)!} />

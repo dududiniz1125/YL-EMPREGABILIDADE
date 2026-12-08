@@ -7,7 +7,7 @@ import { VagaCard } from "@/components/app/vaga-card"
 import { candidatar } from "@/app/candidato/actions"
 import { SubmitButton } from "@/components/app/confirm-submit"
 import { requireRole } from "@/lib/auth"
-import { VAGA_COLS, type Vaga } from "@/lib/data"
+import { getMarcas, VAGA_COLS, type Vaga } from "@/lib/data"
 import { getServerSupabase } from "@/lib/supabase/server"
 
 export default async function CandidatoHome({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
@@ -25,6 +25,7 @@ export default async function CandidatoHome({ searchParams }: { searchParams: Pr
     supabase.from("provas").select("id, titulo").eq("area", area).maybeSingle(),
     supabase.from("vagas").select(VAGA_COLS).eq("status", "aberta").eq("area", area).order("created_at", { ascending: false }).limit(4),
   ])
+  const marcas = await getMarcas(((vagas ?? []) as Vaga[]).map((v) => v.id))
   const resposta = prova ? (notas ?? []).find((n) => n.prova_id === prova.id) ?? null : null
   const inscritas = new Map((minhas ?? []).map((c) => [c.vaga_id, c.status]))
   const primeiroNome = (cand?.nome ?? "").split(" ")[0]
@@ -84,7 +85,7 @@ export default async function CandidatoHome({ searchParams }: { searchParams: Pr
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
         {(vagas as Vaga[] | null)?.length ? (
           (vagas as Vaga[]).map((v) => (
-            <VagaCard key={v.id} vaga={v}>
+            <VagaCard key={v.id} vaga={v} marca={marcas.get(v.id) ?? null} href={`/candidato/vagas/${v.id}/`}>
               {inscritas.has(v.id) ? (
                 <StatusBadge status={inscritas.get(v.id)!} className="px-3 py-2 text-sm" />
               ) : (

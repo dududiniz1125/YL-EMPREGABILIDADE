@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { candidatoMeta, createAdmin, createUser, uniqueEmail } from "../helpers/supa"
+import { adminDb, candidatoMeta, createAdmin, createUser, uniqueEmail } from "../helpers/supa"
 import { cardWithHeading, loginUI, newSession, pickArea } from "../helpers/ui"
 
 test("empresa → admin aprova → vaga → admin aprova → candidato se inscreve → entrevista libera o e-mail", async ({ page, browser }, info) => {
@@ -35,6 +35,10 @@ test("empresa → admin aprova → vaga → admin aprova → candidato se inscre
 
   // 3) admin aprova empresa e vaga pelo painel
   const adm = await createAdmin()
+  // o painel mostra as 10 empresas pendentes mais antigas: tira as sobras de outros testes da frente
+  const { data: minha } = await adminDb().from("empresas").select("id").eq("nome", nomeEmpresa).single()
+  await adminDb().from("empresas").update({ status: "aprovada" }).eq("status", "pendente").neq("id", minha!.id)
+  await adminDb().from("vagas").update({ status: "encerrada" }).eq("status", "pendente").neq("empresa_id", minha!.id)
   const admin = await newSession(browser, use)
   await loginUI(admin, adm.email, undefined, /\/admin\/$/)
   const empItem = admin.locator("li", { hasText: nomeEmpresa })

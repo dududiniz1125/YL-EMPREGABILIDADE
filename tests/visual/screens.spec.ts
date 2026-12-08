@@ -4,8 +4,9 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { test, type Page } from "@playwright/test"
 
 import { seedDemo } from "../helpers/demo-seed"
+import { makePng } from "../helpers/image"
 import { SERVICE_KEY, SUPABASE_URL } from "../helpers/env"
-import { PASSWORD } from "../helpers/supa"
+import { adminDb, PASSWORD } from "../helpers/supa"
 import { loginUI } from "../helpers/ui"
 
 /**
@@ -56,6 +57,23 @@ test("todas as telas", async ({ browser }) => {
     stdio: "pipe",
   })
 
+  // logo da empresa de exemplo + uma conversa com a equipe YL
+  const db = adminDb()
+  const logo = `empresas/${demo.emp.id}/logo-demo.png`
+  await db.storage.from("logos").upload(logo, makePng(512, 512), { contentType: "image/png", upsert: true })
+  await db.from("empresas").update({ logo_path: logo }).eq("id", demo.emp.id)
+  const { data: conversa } = await db
+    .from("conversas")
+    .insert({ candidato_id: demo.cand.id, vaga_id: demo.vagaGarcom, assunto: "Garçom — turno noite" })
+    .select("id")
+    .single()
+  const minuto = (m: number) => new Date(Date.now() - m * 60_000).toISOString()
+  await db.from("mensagens").insert([
+    { conversa_id: conversa!.id, autor_id: demo.cand.id, de_admin: false, texto: "Oi! A vaga de garçom aceita quem nunca trabalhou com vinho?", created_at: minuto(40) },
+    { conversa_id: conversa!.id, de_admin: true, texto: "Oi! Aceita sim. A empresa oferece treinamento na primeira semana.", created_at: minuto(32) },
+    { conversa_id: conversa!.id, autor_id: demo.cand.id, de_admin: false, texto: "Ótimo, obrigada! Vou me candidatar.", created_at: minuto(30) },
+  ])
+
   for (const [label, viewport] of sizes) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, locale: "pt-BR", isMobile: label !== "desktop", hasTouch: label !== "desktop" })
     const page = await ctx.newPage()
@@ -84,6 +102,10 @@ test("todas as telas", async ({ browser }) => {
     await loginUI(page, demo.cand.email, PASSWORD, /\/candidato\/$/)
     await shot("/candidato/", "candidato-inicio")
     await shot("/candidato/vagas/", "candidato-vagas")
+    await shot(`/candidato/vagas/${demo.vagaGarcom}/`, "candidato-vaga")
+    await shot("/candidato/mensagens/", "candidato-mensagens")
+    await shot(`/candidato/mensagens/${conversa!.id}/`, "candidato-conversa")
+    await shot("/candidato/mensagens/nova/", "candidato-nova-mensagem")
     await shot("/candidato/candidaturas/", "candidato-candidaturas")
     await shot("/candidato/perfil/", "candidato-perfil")
     await shot("/candidato/prova/", "candidato-provas")
@@ -107,6 +129,8 @@ test("todas as telas", async ({ browser }) => {
     await loginUI(page, "admin.screens@teste.yl", PASSWORD, /\/admin\/$/)
     for (const [p, n] of [
       ["/admin/", "admin-inicio"],
+      ["/admin/mensagens/", "admin-mensagens"],
+      [`/admin/mensagens/${conversa!.id}/`, "admin-conversa"],
       ["/admin/candidatos/", "admin-candidatos"],
       [`/admin/candidatos/${demo.candComProva.id}/`, "admin-candidato-ficha"],
       ["/admin/empresas/", "admin-empresas"],

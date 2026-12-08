@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { PageHeader } from "@/components/app/app-shell"
 import { CandidaturaStatusForm } from "@/components/app/candidatura-status-form"
 import { ConfirmSubmit, SubmitButton } from "@/components/app/confirm-submit"
+import { LogoUpload } from "@/components/app/logo-upload"
 import { btnClass, ButtonLink, Card, EmptyState, Flash, StatusBadge } from "@/components/app/ui"
 import { VagaForm } from "@/components/app/vaga-form"
 import { inputClass } from "@/components/forms/fields"
@@ -24,12 +25,12 @@ export default async function AdminVaga({ params, searchParams }: { params: Prom
   const db = await getServerSupabase()
   const [, { data: vaga }, { data: inscritos }, { categorias }] = await Promise.all([
     requireRole("admin"),
-    db.from("vagas").select("*, empresas(nome, status)").eq("id", id).maybeSingle(),
+    db.from("vagas").select("*, empresas(*)").eq("id", id).maybeSingle(),
     db.from("candidaturas").select("id, status, indicada_por_admin, created_at, candidatos(id, nome, area_principal)").eq("vaga_id", id).order("created_at"),
     getPublicConfig(),
   ])
   if (!vaga) notFound()
-  const v = vaga as unknown as Vaga & { empresa_nome?: string | null; empresas: { nome: string; status: string } | null }
+  const v = vaga as unknown as Vaga & { empresa_id: string | null; empresa_nome?: string | null; empresa_logo_path?: string | null; empresas: { nome: string; status: string; logo_path: string | null } | null }
   const { data: sugestoes } = sp.busca
     ? await db.from("candidatos").select("id, nome, area_principal, cidade").ilike("nome", `%${sp.busca.replace(/[%_,()]/g, "")}%`).limit(8)
     : await db.from("candidatos").select("id, nome, area_principal, cidade").eq("area_principal", v.area).eq("status", "ativo").limit(8)
@@ -133,6 +134,20 @@ export default async function AdminVaga({ params, searchParams }: { params: Prom
           </ul>
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <h2 className="text-ink text-xl font-semibold">Logo da empresa</h2>
+        <p className="text-ink-soft mt-1 mb-4 text-sm">
+          {v.empresa_id
+            ? "É o logo da empresa: vale para todas as vagas dela."
+            : "Esta vaga tem o nome da empresa digitado (sem conta no site): o logo vale só para ela."}
+        </p>
+        {v.empresa_id ? (
+          <LogoUpload alvo="empresa" id={v.empresa_id} nome={v.empresas?.nome ?? ""} path={v.empresas?.logo_path ?? null} tone="admin" />
+        ) : (
+          <LogoUpload alvo="vaga" id={v.id} nome={v.empresa_nome ?? ""} path={v.empresa_logo_path ?? null} tone="admin" />
+        )}
+      </Card>
 
       <h2 className="text-ink mt-10 mb-4 text-2xl font-semibold">Editar vaga</h2>
       <Card className="max-w-3xl">

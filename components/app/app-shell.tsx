@@ -12,6 +12,7 @@ import {
   KanbanSquare,
   LogOut,
   Menu,
+  MessageCircle,
   ScrollText,
   Settings,
   UserRound,
@@ -19,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { useNaoLidas } from "@/components/app/use-nao-lidas"
 import { Logo } from "@/components/site/logo"
 import { cn } from "@/lib/utils"
 
@@ -35,6 +37,7 @@ const ICONS: Record<string, LucideIcon> = {
   log: ScrollText,
   numeros: BarChart3,
   mais: Menu,
+  mensagens: MessageCircle,
 }
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean }
@@ -53,6 +56,8 @@ export function AppShell({
   userLabel,
   children,
   banner,
+  mensagensHref,
+  naoLidasInicial = 0,
 }: {
   title: string
   tone: "candidato" | "empresa" | "admin"
@@ -61,8 +66,13 @@ export function AppShell({
   userLabel: string
   children: React.ReactNode
   banner?: React.ReactNode
+  /** item do menu que recebe o contador de mensagens não lidas */
+  mensagensHref?: string
+  naoLidasInicial?: number
 }) {
   const pathname = usePathname()
+  const naoLidas = useNaoLidas(Boolean(mensagensHref), naoLidasInicial)
+  const badgeDe = (item: NavItem) => (mensagensHref && item.href === mensagensHref && naoLidas > 0 ? naoLidas : 0)
   const bottom = mobileNav ?? nav.slice(0, 5)
   const activeCls =
     tone === "empresa" ? "bg-seed-soft text-seed-deep" : tone === "admin" ? "bg-ink text-paper" : "bg-sprout-soft text-sprout-deep"
@@ -91,6 +101,12 @@ export function AppShell({
                   >
                     <Icon className="size-5 shrink-0" aria-hidden />
                     {item.label}
+                    {badgeDe(item) > 0 && (
+                      <span className="bg-destructive ml-auto inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold text-white" data-testid="badge-mensagens">
+                        <span aria-hidden>{badgeDe(item) > 99 ? "99+" : badgeDe(item)}</span>
+                        <span className="sr-only">, {badgeDe(item)} {badgeDe(item) === 1 ? "nova mensagem" : "novas mensagens"}</span>
+                      </span>
+                    )}
                   </Link>
                 </li>
               )
@@ -146,10 +162,16 @@ export function AppShell({
                     active ? accentText : "text-ink-soft"
                   )}
                 >
-                  <span className={cn("inline-flex h-8 w-12 items-center justify-center rounded-full", active && activeCls)}>
+                  <span className={cn("relative inline-flex h-8 w-12 items-center justify-center rounded-full", active && activeCls)}>
                     <Icon className="size-5" aria-hidden />
+                    {badgeDe(item) > 0 && (
+                      <span aria-hidden className="bg-destructive ring-card absolute -top-1 right-0.5 inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[0.65rem] leading-5 font-bold text-white ring-2" data-testid="badge-mensagens-mobile">
+                        {badgeDe(item) > 99 ? "99+" : badgeDe(item)}
+                      </span>
+                    )}
                   </span>
                   <span className="max-w-full truncate">{item.label}</span>
+                  {badgeDe(item) > 0 && <span className="sr-only">, {badgeDe(item)} {badgeDe(item) === 1 ? "nova mensagem" : "novas mensagens"}</span>}
                 </Link>
               </li>
             )

@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/app/app-shell"
 import { ChangePassword } from "@/components/app/change-password"
+import { LogoUpload } from "@/components/app/logo-upload"
 import { SubmitButton } from "@/components/app/confirm-submit"
 import { Card, Flash, StatusBadge } from "@/components/app/ui"
 import { inputClass } from "@/components/forms/fields"
@@ -19,9 +20,9 @@ function F({ label, children }: { label: string; children: React.ReactNode }) {
 export default async function DadosEmpresaPage({ searchParams }: { searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const sp = await searchParams
   const supabase = await getServerSupabase()
-  const [, { data: e }] = await Promise.all([
+  const [s, { data: e }] = await Promise.all([
     requireRole("empresa"),
-    supabase.from("empresas").select("nome, cnpj, responsavel, email, bairro, status").maybeSingle(),
+    supabase.from("empresas").select("*").maybeSingle(),
   ])
   if (!e) return null
   return (
@@ -29,7 +30,12 @@ export default async function DadosEmpresaPage({ searchParams }: { searchParams:
       {sp.ok && <Flash>Dados atualizados.</Flash>}
       {sp.erro && <Flash tone="error">Confira o nome da empresa e do responsável.</Flash>}
       <PageHeader title="Dados da empresa" description={<span className="inline-flex items-center gap-2">Situação do cadastro: <StatusBadge status={e.status} /></span>} />
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0">
+        <Card className="lg:col-span-2">
+          <h2 className="text-ink text-xl font-semibold">Logo da empresa</h2>
+          <p className="text-ink-soft mt-1 mb-4">Aparece nas suas vagas para os candidatos. Sem logo, mostramos as iniciais da empresa.</p>
+          <LogoUpload alvo="empresa" id={s.userId} nome={e.nome} path={e.logo_path ?? null} />
+        </Card>
         <Card>
           <form action={salvarEmpresa} className="space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
