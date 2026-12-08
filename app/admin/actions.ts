@@ -72,9 +72,10 @@ export async function setVagaStatus(f: FormData) {
   if (!["pendente", "aberta", "encerrada"].includes(status)) throw new Error("Status inválido")
   const supabase = await getServerSupabase()
   if (status === "aberta") {
-    const { data: v } = await supabase.from("vagas").select("empresas(status)").eq("id", id).single()
-    const emp = (v as unknown as { empresas: { status: string } | null } | null)?.empresas
-    if (emp?.status !== "aprovada") redirect(withFlash(back(f, `/admin/vagas/${id}/`), "erro=empresa-pendente"))
+    const { data: v } = await supabase.from("vagas").select("empresa_id, empresas(status)").eq("id", id).single()
+    const vv = v as unknown as { empresa_id: string | null; empresas: { status: string } | null } | null
+    // vaga sem conta de empresa (publicada pela YL) não depende de aprovação
+    if (vv?.empresa_id && vv.empresas?.status !== "aprovada") redirect(withFlash(back(f, `/admin/vagas/${id}/`), "erro=empresa-pendente"))
   }
   const { error } = await supabase.from("vagas").update({ status }).eq("id", id)
   if (!error) await logAdmin(s, "vaga.status", "vaga", id, { status })
@@ -105,6 +106,43 @@ export async function editarVagaAdmin(f: FormData) {
   if (!error) await logAdmin(s, "vaga.editar", "vaga", id)
   revalidatePath("/admin", "layout")
   redirect(`/admin/vagas/${id}/?${error ? "erro=1" : "ok=salva"}`)
+}
+
+/** Admin publica uma vaga direto (já aberta), para empresa cadastrada ou só com o nome da empresa. */
+export async function criarVagaAdmin(f: FormData) {
+  const s = await assertRole("admin")
+  const modo = str(f, "empresa_modo")
+  const empresaId = modo === "cadastrada" ? str(f, "empresa_id") : ""
+  const empresaNome = modo === "nome" ? str(f, "empresa_nome").slice(0, 120) : ""
+  const titulo = str(f, "titulo")
+  const area = str(f, "area")
+  if (!empresaId && empresaNome.length < 2) redirect("/admin/vagas/nova/?erro=empresa")
+  if (titulo.length < 3 || !area) redirect("/admin/vagas/nova/?erro=dados")
+  const sal = currencyToNumber(str(f, "salario"))
+  const { data, error } = await (await getServerSupabase())
+    .from("vagas")
+    .insert({
+      ...(empresaId ? { empresa_id: empresaId } : { empresa_nome: empresaNome }),
+      titulo,
+      area,
+      quantidade: Math.min(999, Math.max(1, Number(str(f, "quantidade")) || 1)),
+      bairro: str(f, "bairro") || null,
+      salario: sal === "" ? null : sal,
+      entrevista_em: brtToIso(str(f, "data"), str(f, "hora")),
+      descricao: str(f, "descricao").slice(0, 3000) || null,
+      status: "aberta",
+    })
+    .select("id")
+    .single()
+  if (error || !data) {
+    // coluna empresa_nome ainda não existe no banco (falta rodar o SQL da migration 0700)
+    const semColuna = error?.message?.includes("empresa_nome") || error?.code === "PGRST204"
+    redirect(`/admin/vagas/nova/?erro=${semColuna ? "sql" : "salvar"}`)
+  }
+  await logAdmin(s, "vaga.criar", "vaga", data.id, { empresa: empresaId || empresaNome })
+  revalidatePath("/admin", "layout")
+  revalidatePath("/candidato", "layout")
+  redirect(`/admin/vagas/${data.id}/?ok=criada`)
 }
 
 export async function indicarCandidato(f: FormData) {

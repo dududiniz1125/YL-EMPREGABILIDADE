@@ -25,7 +25,7 @@ export default async function FichaCandidato({ params, searchParams }: { params:
       .maybeSingle(),
     db.from("anotacoes").select("id, texto, created_at, profiles(nome)").eq("candidato_id", id).order("created_at", { ascending: false }),
     db.from("respostas_prova").select("nota, acertos, total, created_at, provas(area, titulo)").eq("candidato_id", id),
-    db.from("candidaturas").select("id, status, created_at, indicada_por_admin, vagas(id, titulo, empresas(nome))").eq("candidato_id", id).order("created_at", { ascending: false }),
+    db.from("candidaturas").select("id, status, created_at, indicada_por_admin, vagas(*, empresas(nome))").eq("candidato_id", id).order("created_at", { ascending: false }),
     db.from("provas").select("area").eq("ativa", true),
   ])
   if (!c) notFound()
@@ -33,7 +33,7 @@ export default async function FichaCandidato({ params, searchParams }: { params:
   const primeiro = c.nome.split(" ")[0]
   const mail = mailtoHref(c.email, "YL Empregabilidade: sobre o seu cadastro", `Olá, ${primeiro}!\n\n`)
   type Prova = { nota: number; acertos: number; total: number; created_at: string; provas: { area: string; titulo: string } | null }
-  type Cand = { id: string; status: string; created_at: string; indicada_por_admin: boolean; vagas: { id: string; titulo: string; empresas: { nome: string } | null } | null }
+  type Cand = { id: string; status: string; created_at: string; indicada_por_admin: boolean; vagas: { id: string; titulo: string; empresa_nome?: string | null; empresas: { nome: string } | null } | null }
   type Nota = { id: number; texto: string; created_at: string; profiles: { nome: string } | null }
 
   return (
@@ -114,7 +114,7 @@ export default async function FichaCandidato({ params, searchParams }: { params:
                 {(cands as unknown as Cand[]).map((x) => (
                   <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <a href={`/admin/vagas/${x.vagas?.id}/`} className="text-ink inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline">
-                      {x.vagas?.titulo} <span className="text-ink-soft">· {x.vagas?.empresas?.nome}</span>
+                      {x.vagas?.titulo} <span className="text-ink-soft">· {x.vagas?.empresas?.nome ?? x.vagas?.empresa_nome}</span>
                     </a>
                     <StatusBadge status={x.status} />
                   </li>

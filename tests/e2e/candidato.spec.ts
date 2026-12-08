@@ -1,10 +1,9 @@
 import { expect, test } from "@playwright/test"
 
-import { waitForEmailLink } from "../helpers/mail"
 import { adminDb, createUser, createVaga, empresaMeta, uniqueEmail } from "../helpers/supa"
 import { cardWithHeading, loginUI, pickArea } from "../helpers/ui"
 
-test("candidato: cadastro completo → confirmação → login → candidatura → status (área sem prova)", async ({ page }) => {
+test("candidato: cadastro completo → já logado → sair/entrar → candidatura → status (área sem prova)", async ({ page }) => {
   const emp = await createUser(empresaMeta({ empresa: "Bistrô do Teste" }), "emp")
   await adminDb().from("empresas").update({ status: "aprovada" }).eq("id", emp.id)
   const titulo = `Professor de educação física ${Date.now()}`
@@ -16,7 +15,7 @@ test("candidato: cadastro completo → confirmação → login → candidatura �
 
   // passo 1 — valida antes de avançar
   await page.getByRole("button", { name: "Continuar" }).click()
-  await expect(page.getByText("Informe seu nome completo.")).toBeVisible()
+  await expect(page.getByText("Informe seu nome completo.", { exact: true })).toBeVisible()
   await page.getByLabel("Nome completo").fill("Joana Teste")
   await page.getByLabel("E-mail").fill(email)
   await page.getByLabel("Cidade / bairro").fill("São Paulo, Lapa")
@@ -37,16 +36,11 @@ test("candidato: cadastro completo → confirmação → login → candidatura �
   await page.getByLabel("Repita a senha").fill("Senha1234")
   await page.getByLabel(/Concordo com o uso/).check()
   await page.getByRole("button", { name: "Criar minha conta" }).click()
+  // "Confirm email" desligado: a conta já nasce ativa e logada
   await expect(page.getByRole("heading", { name: "Conta criada!" })).toBeVisible()
-
-  // antes de confirmar, o login avisa
-  await loginUI(page, email, "Senha1234")
-  await expect(page.getByText("Confirme seu e-mail antes de entrar.")).toBeVisible()
-
-  const { link, subject } = await waitForEmailLink(email)
-  expect(subject).toContain("YL Empregabilidade")
-  await page.goto(link)
-  await expect(page).toHaveURL(/\/candidato\/\?bemvindo=1/)
+  await expect(page.getByText("Você já pode entrar.")).toBeVisible()
+  await page.getByRole("button", { name: "Ir para minha área" }).click()
+  await expect(page).toHaveURL(/\/candidato\/$/)
 
   // sair e entrar de novo pela tela de login
   await page.getByRole("button", { name: "Sair" }).first().click()

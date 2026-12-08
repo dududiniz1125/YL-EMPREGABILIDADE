@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test"
 
-import { waitForEmailLink } from "../helpers/mail"
 import { candidatoMeta, createAdmin, createUser, uniqueEmail } from "../helpers/supa"
 import { cardWithHeading, loginUI, newSession, pickArea } from "../helpers/ui"
 
@@ -19,8 +18,9 @@ test("empresa → admin aprova → vaga → admin aprova → candidato se inscre
   await page.getByLabel(/Concordo com o tratamento/).check()
   await page.getByRole("button", { name: "Criar conta da empresa" }).click()
   await expect(page.getByRole("heading", { name: "Cadastro recebido!" })).toBeVisible()
-  await page.goto((await waitForEmailLink(email)).link)
-  await expect(page).toHaveURL(/\/empresa\//)
+  await expect(page.getByText("Você já pode entrar e preparar suas vagas enquanto nossa equipe analisa.")).toBeVisible()
+  await page.getByRole("button", { name: "Ir para minha área" }).click()
+  await expect(page).toHaveURL(/\/empresa\/$/)
   await expect(page.getByText("Seu cadastro está em análise.")).toBeVisible()
 
   // 2) empresa já rascunha uma vaga (fica pendente)

@@ -173,8 +173,16 @@ export function AreaCombobox({
             setOpen(true)
             setActive(-1)
             if (!clearOnSelect && !query) e.currentTarget.select()
-            // no celular, deixa espaço para a lista acima do teclado
-            setTimeout(() => inputRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 250)
+            // no celular, sobe o campo (de uma vez, sem animação) para a lista caber acima do teclado
+            const el = inputRef.current
+            if (el && el.getBoundingClientRect().top > window.innerHeight * 0.45) {
+              try {
+                el.scrollIntoView({ block: "start", behavior: "auto" })
+              } catch {
+                el.scrollIntoView(true)
+              }
+              window.scrollBy(0, -16)
+            }
           }}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -238,7 +246,7 @@ export function AreaCombobox({
                         aria-selected={selected}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => escolher(a)}
-                        onMouseEnter={() => setActive(i)}
+                        onMouseMove={() => active !== i && setActive(i)}
                         className={cn(
                           "flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 text-[0.98rem]",
                           i === active ? accent : "text-ink",

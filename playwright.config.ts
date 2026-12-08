@@ -29,6 +29,20 @@ export default defineConfig({
     { name: "iphone-13", testMatch: /e2e\/.*\.spec\.ts/, use: { ...devices["iPhone 13"], browserName: "chromium" } },
     { name: "pixel-7", testMatch: /e2e\/.*\.spec\.ts/, use: { ...devices["Pixel 7"] } },
     { name: "desktop-chrome", testMatch: /e2e\/.*\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    // Celular pequeno (320px, como iPhone SE de 1ª geração) com identificação de Safari iOS 15.
+    // É o Chromium emulando tamanho/toque: não substitui um aparelho real com iOS 15.
+    {
+      name: "celular-pequeno",
+      testMatch: /e2e\/(cadastro-erros|candidato|empresa-fluxo|areas)\.spec\.ts/,
+      use: {
+        viewport: { width: 320, height: 568 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        userAgent:
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1",
+      },
+    },
   ],
   webServer: process.env.E2E_NO_SERVER
     ? undefined

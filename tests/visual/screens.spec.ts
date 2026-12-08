@@ -43,6 +43,7 @@ async function audit(page: Page, name: string) {
 }
 
 const sizes = [
+  ["pequeno320", { width: 320, height: 568 }],
   ["mobile", { width: 390, height: 844 }],
   ["desktop", { width: 1440, height: 900 }],
 ] as const
@@ -56,7 +57,7 @@ test("todas as telas", async ({ browser }) => {
   })
 
   for (const [label, viewport] of sizes) {
-    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, locale: "pt-BR", isMobile: label === "mobile", hasTouch: label === "mobile" })
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, locale: "pt-BR", isMobile: label !== "desktop", hasTouch: label !== "desktop" })
     const page = await ctx.newPage()
     const shot = async (path: string, name: string) => {
       await page.goto(path)
@@ -71,11 +72,11 @@ test("todas as telas", async ({ browser }) => {
     await shot("/cadastro/candidato/", "cadastro-candidato")
     await shot("/cadastro/empresa/", "cadastro-empresa")
     await shot("/privacidade/", "privacidade")
-    if (label === "mobile") {
+    if (label !== "desktop") {
       await page.goto("/")
       await page.getByRole("button", { name: "Abrir menu" }).click()
       await page.waitForTimeout(500)
-      await page.screenshot({ path: `${OUT}/mobile-menu.png` })
+      await page.screenshot({ path: `${OUT}/${label}-menu.png` })
       await page.keyboard.press("Escape")
     }
 

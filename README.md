@@ -37,10 +37,10 @@ O `.env.local` está no `.gitignore`.
 ## 3. Colocar o Supabase no ar (passo a passo)
 
 1. **Criar o banco pela Vercel:** projeto na Vercel → **Storage** → **Create** → **Supabase**. Conecte ao projeto `yl-empregabilidade`. As variáveis `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` são criadas sozinhas no projeto.
-2. **Criar as tabelas:** no painel do Supabase → **SQL Editor**, rode, em ordem, os arquivos de `supabase/migrations/` (`…0100_schema.sql`, `…0200_functions_triggers.sql`, `…0300_rls.sql`, `…0400_role_no_token.sql`, `…0500_remove_whatsapp.sql`, `…0600_areas_categorias.sql`). Com o Supabase CLI: `supabase link --project-ref <ref>` e `supabase db push`.
+2. **Criar as tabelas:** no painel do Supabase → **SQL Editor**, rode, em ordem, os arquivos de `supabase/migrations/` (`…0100_schema.sql`, `…0200_functions_triggers.sql`, `…0300_rls.sql`, `…0400_role_no_token.sql`, `…0500_remove_whatsapp.sql`, `…0600_areas_categorias.sql`, `…0700_vaga_empresa_nome.sql`). Com o Supabase CLI: `supabase link --project-ref <ref>` e `supabase db push`.
 3. **Autenticação** (Supabase → **Authentication**):
    - **URL Configuration** → *Site URL*: `https://www.ylempregabilidade.com.br`. *Redirect URLs*: `https://www.ylempregabilidade.com.br/**` e `https://ylempregabilidade.com.br/**` (e, se quiser login nos previews da Vercel, `https://*-kelo7.vercel.app/**`). Os links dos e-mails usam o *Site URL*.
-   - **Sign In / Providers → Email**: deixe **Confirm email** ligado.
+   - **Sign In / Providers → Email**: **Confirm email** está **desligado** (decisão do cliente): a conta já nasce ativa e a pessoa entra logo depois do cadastro. Se um dia religar, o site continua funcionando (mostra para entrar depois de confirmar).
    - **Emails → Templates**: cole o HTML de `supabase/templates/` em cada modelo (assuntos abaixo). Os links usam `{{ .SiteURL }}/auth/confirm/?token_hash=…`, que é o que o site espera.
 
      | Modelo | Arquivo | Assunto |
@@ -88,13 +88,20 @@ No plano gratuito, o Supabase **pausa o projeto depois de cerca de uma semana se
 - **Provas são opcionais:** só as áreas com prova cadastrada (em /admin/provas) pedem prova. Nas outras, cadastro e candidatura funcionam normalmente, e os painéis mostram "sem prova" no lugar da nota.
 - Para regenerar o SQL da lista padrão: `node --import tsx scripts/gerar-sql-areas.ts`.
 
+### Navegadores antigos e celulares pequenos
+
+- O Next.js 16 e o Tailwind 4 são feitos oficialmente para Safari 16.4+ e Chrome 111+. Para atender celulares mais antigos, o projeto compila para **Safari/iOS 15+, Chrome/Android 87+ e Samsung Internet 14+** (`browserslist` no `package.json`).
+- O CSS passa pelo `@csstools/postcss-cascade-layers` (`postcss.config.mjs`), que troca os `@layer` por seletores equivalentes. Sem isso, Safari < 15.4 e Chrome < 99 ignoram todo o estilo do Tailwind.
+- O JavaScript do navegador é checado com `npx es-check es2021 '.next/static/chunks/**/*.js'`.
+- Os testes rodam também num perfil de **celular pequeno (320×568)**. É emulação no Chromium; para garantir um aparelho real com iOS 15, teste num iPhone com iOS 15 ou num serviço como BrowserStack.
+
 ## 4. Papéis
 
 | Papel | Área | O que pode |
 | --- | --- | --- |
 | `candidato` | `/candidato` | Ver e editar o próprio cadastro, fazer a provinha (uma vez por área), ver vagas **abertas**, se candidatar, acompanhar status, excluir a conta |
 | `empresa` | `/empresa` | Criar, editar e encerrar as **próprias** vagas (entram como pendentes), ver os inscritos das próprias vagas (nome, área, experiências, nota). O e-mail do candidato só aparece a partir da etapa **Entrevista** |
-| `admin` | `/admin` | Tudo: aprovar empresas e vagas, candidatos, candidaturas, provas, configurações do site, registro de ações |
+| `admin` | `/admin` | Tudo: publicar vagas direto (para empresa cadastrada ou só com o nome da empresa), aprovar empresas e vagas, candidatos, candidaturas, provas, configurações do site, registro de ações |
 
 Quem garante isso é o banco (Row Level Security em todas as tabelas + função `is_admin()`). O site confere o papel no `proxy.ts`, em cada página e em cada server action. **Ninguém vira admin pelo site:** o papel `admin` só é dado pelo seed ou direto no banco.
 

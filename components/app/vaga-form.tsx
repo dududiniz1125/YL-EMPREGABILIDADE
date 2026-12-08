@@ -24,17 +24,21 @@ export function VagaForm({
   vaga,
   submitLabel,
   tone = "empresa",
+  before,
 }: {
   action: (f: FormData) => Promise<void>
   categorias: Categoria[]
   vaga?: Partial<Vaga>
   submitLabel: string
   tone?: "empresa" | "admin"
+  /** campos extras no começo do formulário (ex.: escolha da empresa, no admin) */
+  before?: React.ReactNode
 }) {
   const e = isoToBrt(vaga?.entrevista_em)
   return (
     <form action={action} className="space-y-5">
       {vaga?.id && <input type="hidden" name="id" value={vaga.id} />}
+      {before}
       <F label="Título da vaga">
         <input name="titulo" required minLength={3} defaultValue={vaga?.titulo ?? ""} placeholder="Ex.: Vendedor(a) — loja no centro" className={inputClass} />
       </F>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -9,12 +9,12 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { notifySignup } from "@/app/(auth)/cadastro/actions"
-import { AuthAlert } from "@/components/auth/auth-card"
 import { passwordProblem } from "@/components/auth/new-password-form"
 import { PasswordInput } from "@/components/auth/password-input"
 import { CheckboxField, TextField } from "@/components/forms/fields"
+import { FormAlert, scrollToAlert, scrollToField, type AlertItem } from "@/components/forms/form-alert"
 import { SuccessPanel } from "@/components/forms/success-panel"
-import { authErrorMessage } from "@/lib/auth-errors"
+import { classifySignupError } from "@/lib/auth-errors"
 import { maskCnpj, onlyDigits } from "@/lib/masks"
 import { getBrowserSupabase } from "@/lib/supabase/client"
 
@@ -36,13 +36,28 @@ const schema = z
 
 type Values = z.infer<typeof schema>
 
+const LABELS: Record<string, string> = {
+  empresa: "Nome da empresa",
+  cnpj: "CNPJ",
+  responsavel: "Nome do responsável",
+  email: "E-mail",
+  bairro: "Bairro",
+  senha: "Senha",
+  confirma: "Repita a senha",
+  consentimento: "Consentimento",
+}
+const ORDEM = Object.keys(LABELS)
+type Alerta = { title: string; text?: React.ReactNode; items?: AlertItem[] } | null
+
 export function EmpresaSignup() {
   const router = useRouter()
-  const [erro, setErro] = useState<string | null>(null)
-  const [done, setDone] = useState<string | null>(null)
+  const [alerta, setAlerta] = useState<Alerta>(null)
+  const [done, setDone] = useState<{ email: string; logado: boolean } | null>(null)
+  const alertRef = useRef<HTMLDivElement>(null)
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -51,9 +66,15 @@ export function EmpresaSignup() {
   })
   const cnpj = register("cnpj")
 
+  function onInvalid(errs: Record<string, { message?: string } | undefined>) {
+    const itens = ORDEM.filter((f) => errs[f]?.message).map((f) => ({ field: f, label: LABELS[f], message: errs[f]!.message! }))
+    setAlerta({ title: itens.length === 1 ? "Falta corrigir um campo." : `Falta corrigir ${itens.length} campos.`, items: itens })
+    if (itens[0]) setTimeout(() => scrollToField(itens[0].field), 30)
+  }
+
   async function onSubmit(v: Values) {
-    setErro(null)
-    const { error } = await getBrowserSupabase().auth.signUp({
+    setAlerta(null)
+    const { data, error } = await getBrowserSupabase().auth.signUp({
       email: v.email.trim(),
       password: v.senha,
       options: {
@@ -68,9 +89,43 @@ export function EmpresaSignup() {
         },
       },
     })
-    if (error) return setErro(authErrorMessage(error))
+    if (error) {
+      const c = classifySignupError(error)
+      if (c.kind === "email_existe" || c.kind === "email_invalido") {
+        setError("email", { type: "server", message: c.message })
+        setAlerta({
+          title: c.kind === "email_existe" ? "Este e-mail já tem cadastro." : "Confira o e-mail.",
+          text:
+            c.kind === "email_existe" ? (
+              <>
+                {c.message}{" "}
+                <Link href="/entrar/?tipo=empresa" className="text-seed font-semibold underline">
+                  Entrar
+                </Link>{" "}
+                ·{" "}
+                <Link href={`/esqueci-senha/?email=${encodeURIComponent(v.email.trim())}`} className="text-seed font-semibold underline">
+                  Esqueci minha senha
+                </Link>
+              </>
+            ) : (
+              c.message
+            ),
+        })
+        setTimeout(() => scrollToField("email"), 30)
+        return
+      }
+      if (c.kind === "senha_fraca") {
+        setError("senha", { type: "server", message: c.message })
+        setAlerta({ title: "Escolha uma senha mais forte.", items: [{ field: "senha", label: "Senha", message: c.message }] })
+        setTimeout(() => scrollToField("senha"), 30)
+        return
+      }
+      setAlerta({ title: c.kind === "servidor" ? "Erro no servidor" : "Não deu para concluir o cadastro", text: c.message })
+      setTimeout(() => scrollToAlert(alertRef.current), 30)
+      return
+    }
     void notifySignup("empresa", { nome: v.empresa, cidade: v.bairro })
-    setDone(v.email.trim())
+    setDone({ email: v.email.trim(), logado: !!data.session })
   }
 
   if (done) {
@@ -78,9 +133,14 @@ export function EmpresaSignup() {
       <SuccessPanel
         tone="empresa"
         title="Cadastro recebido!"
-        message={`Enviamos um link de confirmação para ${done}. Depois de confirmar, entre na sua área: nossa equipe vai analisar o cadastro e, enquanto isso, você já pode preparar suas vagas.`}
-        resetLabel="Ir para entrar"
-        onReset={() => router.push("/entrar/?tipo=empresa")}
+        message="Você já pode entrar e preparar suas vagas enquanto nossa equipe analisa."
+        resetLabel={done.logado ? "Ir para minha área" : "Entrar"}
+        onReset={() => {
+          if (done.logado) {
+            router.push("/empresa/")
+            router.refresh()
+          } else router.push("/entrar/?tipo=empresa")
+        }}
       />
     )
   }
@@ -90,7 +150,12 @@ export function EmpresaSignup() {
       <p className="text-seed font-mono text-xs font-medium tracking-[0.16em] uppercase">Cadastro de empresa</p>
       <h1 className="text-ink mt-2 text-3xl font-semibold">Cadastre sua empresa</h1>
       <p className="text-ink-soft mt-2">Leva 2 minutos. Nossa equipe confere os dados antes de liberar as vagas.</p>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 space-y-5" aria-label="Cadastro de empresa">
+      {alerta && (
+        <div className="mt-6">
+          <FormAlert ref={alertRef} title={alerta.title} text={alerta.text} items={alerta.items} onGoTo={(f) => scrollToField(f)} />
+        </div>
+      )}
+      <form onSubmit={(e) => void handleSubmit(onSubmit, onInvalid)(e)} noValidate className="mt-7 space-y-5" aria-label="Cadastro de empresa">
         <fieldset className="space-y-5">
           <legend className="text-ink font-display mb-4 text-xl font-semibold">Empresa</legend>
           <TextField label="Nome da empresa" required autoComplete="organization" error={errors.empresa?.message} {...register("empresa")} />
@@ -135,7 +200,6 @@ export function EmpresaSignup() {
           . <span className="text-destructive" aria-hidden>*</span>
         </CheckboxField>
         {errors.consentimento && <p className="text-destructive -mt-2 text-sm font-medium">{errors.consentimento.message}</p>}
-        <div aria-live="polite">{erro && <AuthAlert>{erro}</AuthAlert>}</div>
         <button
           type="submit"
           disabled={isSubmitting}

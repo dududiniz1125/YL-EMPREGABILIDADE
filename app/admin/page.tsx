@@ -26,7 +26,7 @@ async function carregarPainel() {
     db.from("candidatos").select("area_principal"),
     db.from("candidatos").select("created_at").gte("created_at", oitoSemanas),
     db.from("empresas").select("id, nome, responsavel, created_at").eq("status", "pendente").order("created_at").limit(10),
-    db.from("vagas").select("id, titulo, area, created_at, empresas(nome, status)").eq("status", "pendente").order("created_at").limit(10),
+    db.from("vagas").select("*, empresas(nome, status)").eq("status", "pendente").order("created_at").limit(10),
   ])
 
   const porArea = new Map<string, number>()
@@ -58,7 +58,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     { label: "Candidaturas na semana", value: count(candSemana), href: "/admin/candidaturas/" },
     { label: "Contratações", value: count(contratacoes), href: "/admin/candidaturas/?status=contratado" },
   ]
-  type VagaPend = { id: string; titulo: string; area: string; created_at: string; empresas: { nome: string; status: string } | null }
+  type VagaPend = { id: string; titulo: string; area: string; created_at: string; empresa_nome?: string | null; empresas: { nome: string; status: string } | null }
 
   return (
     <>
@@ -67,7 +67,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       {sp.erro === "empresa-pendente" && <Flash tone="error">Aprove a empresa antes de abrir a vaga.</Flash>}
       <PageHeader title="Início" description="Visão geral da YL e o que precisa da sua atenção." />
 
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*]:min-w-0">
         {stats.map((s) => (
           <li key={s.label}>
             <Link href={s.href} className="block h-full">
@@ -82,7 +82,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         ))}
       </ul>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
         <Card>
           <h2 className="text-ink text-xl font-semibold">Cadastros de candidatos por semana</h2>
           <div className="mt-6 flex h-44 items-end gap-2" role="img" aria-label={`Cadastros nas últimas 8 semanas: ${semanas.map((s) => s.n).join(", ")}`}>
@@ -112,7 +112,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </div>
 
       <h2 className="text-ink mt-10 text-2xl font-semibold">Precisa de atenção</h2>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <Card>
           <h3 className="text-ink text-lg font-semibold">Empresas aguardando aprovação</h3>
           <ul className="divide-line mt-3 divide-y">
@@ -146,7 +146,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                     {v.titulo}
                   </Link>
                   <p className="text-ink-soft flex flex-wrap items-center gap-2 text-sm">
-                    {v.empresas?.nome} {v.empresas?.status !== "aprovada" && <StatusBadge status={v.empresas?.status ?? "pendente"} />}
+                    {v.empresas?.nome ?? v.empresa_nome} {v.empresas && v.empresas.status !== "aprovada" && <StatusBadge status={v.empresas.status} />}
                   </p>
                 </div>
                 <form action={setVagaStatus}>

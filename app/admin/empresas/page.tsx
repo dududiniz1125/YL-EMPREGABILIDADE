@@ -31,7 +31,7 @@ export default async function AdminEmpresas({ searchParams }: { searchParams: Pr
       {rows.length === 0 ? (
         <EmptyState title="Nenhuma empresa aqui" />
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
           {rows.map((e) => (
             <li key={e.id}>
               <Card className="flex h-full flex-col">

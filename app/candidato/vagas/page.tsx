@@ -44,7 +44,7 @@ export default async function VagasPage({ searchParams }: { searchParams: Promis
         </label>
         <button className={btnClass("candidato", "h-12 self-end")}>Filtrar</button>
       </form>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
         {(vagas as Vaga[] | null)?.length ? (
           (vagas as Vaga[]).map((v) => (
             <VagaCard key={v.id} vaga={v}>

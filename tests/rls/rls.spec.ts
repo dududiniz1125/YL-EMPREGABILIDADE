@@ -223,6 +223,30 @@ test.describe("RLS", () => {
     expect((await x.rpc("get_prova", { p_prova: prova!.id })).data).toHaveLength(0)
   })
 
+  test("vaga sem conta de empresa: só o admin cria; empresa não consegue", async () => {
+    const adm = await createAdmin()
+    const c = await signIn(adm.email)
+    const { data: v, error } = await c
+      .from("vagas")
+      .insert({ empresa_nome: "Escola Sem Conta", titulo: "Professor(a)", area: "Professor(a) de educação física", status: "aberta" })
+      .select("empresa_id, empresa_nome, status")
+      .single()
+    expect(error).toBeNull()
+    expect(v).toEqual({ empresa_id: null, empresa_nome: "Escola Sem Conta", status: "aberta" })
+    // sem empresa e sem nome: o banco recusa
+    expect((await c.from("vagas").insert({ titulo: "X", area: "Motorista" })).error).toBeTruthy()
+
+    // a empresa tenta criar sem empresa_id: o banco põe o id dela e deixa pendente
+    const x = await signIn(empX.email)
+    const { data: vx } = await x
+      .from("vagas")
+      .insert({ empresa_id: null, empresa_nome: "Outra", titulo: "Tentativa", area: "Motorista", status: "aberta" })
+      .select("empresa_id, status")
+      .single()
+    expect(vx?.empresa_id).toBe(empX.id)
+    expect(vx?.status).toBe("pendente")
+  })
+
   test("visitante sem login não lê dados", async () => {
     const anon = anonDb()
     for (const t of ["candidatos", "empresas", "vagas", "candidaturas", "profiles", "questoes", "admin_log"]) {

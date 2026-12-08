@@ -14,12 +14,12 @@ export default async function AdminCandidaturas({ searchParams }: { searchParams
   const sp = await searchParams
   let q = (await getServerSupabase())
     .from("candidaturas")
-    .select("id, status, created_at, candidatos(id, nome), vagas(id, titulo, empresas(nome))")
+    .select("id, status, created_at, candidatos(id, nome), vagas(*, empresas(nome))")
     .order("updated_at", { ascending: false })
     .limit(500)
   if (sp.status) q = q.eq("status", sp.status)
   const [, { data }] = await Promise.all([requireRole("admin"), q])
-  type Row = { id: string; status: string; created_at: string; candidatos: { id: string; nome: string } | null; vagas: { id: string; titulo: string; empresas: { nome: string } | null } | null }
+  type Row = { id: string; status: string; created_at: string; candidatos: { id: string; nome: string } | null; vagas: { id: string; titulo: string; empresa_nome?: string | null; empresas: { nome: string } | null } | null }
   const rows = (data ?? []) as unknown as Row[]
   const back = `/admin/candidaturas/${sp.status ? `?status=${sp.status}` : ""}`
 
@@ -31,7 +31,7 @@ export default async function AdminCandidaturas({ searchParams }: { searchParams
             {r.candidatos?.nome}
           </Link>
           <Link href={`/admin/vagas/${r.vagas?.id}/`} className="text-ink-soft flex min-h-11 items-center truncate text-sm hover:underline">
-            {r.vagas?.titulo} · {r.vagas?.empresas?.nome}
+            {r.vagas?.titulo} · {r.vagas?.empresas?.nome ?? r.vagas?.empresa_nome}
           </Link>
         </div>
         {!compact && <StatusBadge status={r.status} />}

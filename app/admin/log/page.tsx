@@ -12,6 +12,7 @@ const labels: Record<string, string> = {
   "empresa.status": "Mudou status da empresa",
   "vaga.status": "Mudou status da vaga",
   "vaga.editar": "Editou vaga",
+  "vaga.criar": "Publicou vaga pelo painel",
   "candidatura.indicar": "Indicou candidato para vaga",
   "candidatura.status": "Mudou status de candidatura",
   "prova.criar": "Criou prova",

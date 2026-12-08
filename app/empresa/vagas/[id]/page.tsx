@@ -64,7 +64,7 @@ export default async function VagaEmpresaPage({ params, searchParams }: { params
             text={v.status === "aberta" ? "Assim que alguém se candidatar, aparece aqui." : "Quando a YL aprovar a vaga, os candidatos poderão se inscrever."}
           />
         ) : (
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             {inscritos.map((c) => {
               const exps = (c.experiencias ?? []) as Experiencia[]
               return (

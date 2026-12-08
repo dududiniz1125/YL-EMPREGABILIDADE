@@ -18,9 +18,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Logo href="/" />
         <Link
           href="/"
-          className="text-ink-soft hover:text-ink inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium"
+          className="text-ink-soft hover:text-ink inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium whitespace-nowrap"
         >
-          <ArrowLeft className="size-4" aria-hidden /> Voltar ao site
+          <ArrowLeft className="size-4" aria-hidden /> Voltar<span className="hidden min-[360px]:inline">&nbsp;ao site</span>
         </Link>
       </header>
       <main id="conteudo" className="px-4 pt-4 pb-16 sm:px-6 sm:pt-10">

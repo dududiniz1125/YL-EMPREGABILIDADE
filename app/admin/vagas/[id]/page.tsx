@@ -9,7 +9,7 @@ import { VagaForm } from "@/components/app/vaga-form"
 import { inputClass } from "@/components/forms/fields"
 import { editarVagaAdmin, indicarCandidato, setVagaStatus } from "@/app/admin/actions"
 import { requireRole } from "@/lib/auth"
-import { VAGA_COLS, type Vaga } from "@/lib/data"
+import type { Vaga } from "@/lib/data"
 import { getPublicConfig } from "@/lib/public-config"
 import { getServerSupabase } from "@/lib/supabase/server"
 
@@ -24,12 +24,12 @@ export default async function AdminVaga({ params, searchParams }: { params: Prom
   const db = await getServerSupabase()
   const [, { data: vaga }, { data: inscritos }, { categorias }] = await Promise.all([
     requireRole("admin"),
-    db.from("vagas").select(`${VAGA_COLS}, empresas(nome, status)`).eq("id", id).maybeSingle(),
+    db.from("vagas").select("*, empresas(nome, status)").eq("id", id).maybeSingle(),
     db.from("candidaturas").select("id, status, indicada_por_admin, created_at, candidatos(id, nome, area_principal)").eq("vaga_id", id).order("created_at"),
     getPublicConfig(),
   ])
   if (!vaga) notFound()
-  const v = vaga as unknown as Vaga & { empresas: { nome: string; status: string } | null }
+  const v = vaga as unknown as Vaga & { empresa_nome?: string | null; empresas: { nome: string; status: string } | null }
   const { data: sugestoes } = sp.busca
     ? await db.from("candidatos").select("id, nome, area_principal, cidade").ilike("nome", `%${sp.busca.replace(/[%_,()]/g, "")}%`).limit(8)
     : await db.from("candidatos").select("id, nome, area_principal, cidade").eq("area_principal", v.area).eq("status", "ativo").limit(8)
@@ -40,14 +40,15 @@ export default async function AdminVaga({ params, searchParams }: { params: Prom
 
   return (
     <>
-      {sp.ok && <Flash>Feito.</Flash>}
+      {sp.ok === "criada" && <Flash>Vaga publicada e já aberta para os candidatos.</Flash>}
+      {sp.ok && sp.ok !== "criada" && <Flash>Feito.</Flash>}
       {sp.erro && <Flash tone="error">{erros[sp.erro] ?? "Não foi possível concluir."}</Flash>}
       <PageHeader
         title={v.titulo}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
-            {v.empresas?.nome} · {v.area} <StatusBadge status={v.status} />
-            {v.empresas?.status !== "aprovada" && <span className="text-amber-deep text-sm font-semibold">empresa {v.empresas?.status}</span>}
+            {v.empresas?.nome ?? v.empresa_nome} · {v.area} <StatusBadge status={v.status} />
+            {v.empresas && v.empresas.status !== "aprovada" && <span className="text-amber-deep text-sm font-semibold">empresa {v.empresas?.status}</span>}
           </span>
         }
         actions={

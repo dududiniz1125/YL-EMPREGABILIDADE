@@ -1,5 +1,162 @@
 [
   {
+    "name": "pequeno320-site",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-entrar",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-entrar-empresa",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-esqueci-senha",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-cadastro-candidato",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-cadastro-empresa",
+    "overflowX": 0,
+    "small": [
+      "a \"Política de Privacidade\" 19px"
+    ]
+  },
+  {
+    "name": "pequeno320-privacidade",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-inicio",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-vagas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-candidaturas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-perfil",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-provas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-candidato-prova",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-empresa-vagas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-empresa-nova-vaga",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-empresa-inscritos",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-empresa-dados",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-empresa-pendente",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-inicio",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-candidatos",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-candidato-ficha",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-empresas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-vagas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-vaga",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-candidaturas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-provas",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-prova",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-configuracoes",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-log",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-conta",
+    "overflowX": 0,
+    "small": []
+  },
+  {
+    "name": "pequeno320-admin-mais",
+    "overflowX": 0,
+    "small": []
+  },
+  {
     "name": "mobile-site",
     "overflowX": 0,
     "small": []

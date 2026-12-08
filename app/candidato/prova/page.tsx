@@ -27,7 +27,7 @@ export default async function ProvasPage() {
       {!provas?.length ? (
         <EmptyState title="Suas áreas não têm provinha" text="Nem toda área tem prova. Você pode se candidatar às vagas normalmente; se uma prova for criada para a sua área, ela aparece aqui." />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
           {provas.map((p) => {
             const r = done.get(p.id)
             return (

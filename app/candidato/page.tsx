@@ -36,7 +36,7 @@ export default async function CandidatoHome({ searchParams }: { searchParams: Pr
       {sp.ok === "candidatura" && <Flash>Candidatura enviada! Acompanhe em “Candidaturas”.</Flash>}
       <PageHeader title={`Olá, ${primeiroNome || "candidato"}!`} description="Aqui você acompanha seu perfil, a provinha e as vagas." />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <Card>
           <div className="flex items-center gap-3">
             <span className="bg-sprout-soft text-sprout-deep inline-flex size-11 items-center justify-center rounded-2xl">
@@ -81,7 +81,7 @@ export default async function CandidatoHome({ searchParams }: { searchParams: Pr
           Ver todas →
         </Link>
       </div>
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
         {(vagas as Vaga[] | null)?.length ? (
           (vagas as Vaga[]).map((v) => (
             <VagaCard key={v.id} vaga={v}>

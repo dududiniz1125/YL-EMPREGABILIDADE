@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 export function Card({ className, children, ...p }: React.ComponentPropsWithoutRef<"div">) {
   return (
-    <div className={cn("bg-card border-line/80 rounded-3xl border p-5 shadow-[var(--shadow-soft)] sm:p-6", className)} {...p}>
+    <div className={cn("bg-card border-line/80 min-w-0 rounded-3xl border p-5 shadow-[var(--shadow-soft)] [overflow-wrap:anywhere] sm:p-6", className)} {...p}>
       {children}
     </div>
   )

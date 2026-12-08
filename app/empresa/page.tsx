@@ -42,7 +42,7 @@ export default async function EmpresaHome({ searchParams }: { searchParams: Prom
           action={<ButtonLink href="/empresa/vagas/nova/" tone="empresa">Criar vaga</ButtonLink>}
         />
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
           {rows.map((v) => (
             <li key={v.id}>
               <Card className="flex h-full flex-col">

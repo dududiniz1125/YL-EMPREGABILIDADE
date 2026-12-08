@@ -11,8 +11,8 @@
     "test:stack:up": "docker compose -f supabase/test-stack/docker-compose.yml up -d && sleep 8 && bash supabase/test-stack/migrate.sh",
     "test:stack:down": "docker compose -f supabase/test-stack/docker-compose.yml down -v",
     "test:rls": "E2E_NO_SERVER=1 playwright test --project=rls",
-    "test:e2e": "playwright test --project=iphone-13 --project=pixel-7 --project=desktop-chrome",
-    "test": "playwright test --project=rls --project=iphone-13 --project=pixel-7 --project=desktop-chrome",
+    "test:e2e": "playwright test --project=iphone-13 --project=pixel-7 --project=desktop-chrome --project=celular-pequeno",
+    "test": "playwright test --project=rls --project=iphone-13 --project=pixel-7 --project=desktop-chrome --project=celular-pequeno",
     "test:screens": "playwright test --project=screens"
   },
   "dependencies": {
@@ -36,7 +36,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@csstools/postcss-cascade-layers": "^6.0.2",
     "@playwright/test": "^1.63.0",
+    "@tailwindcss/postcss": "^4.3.4",
     "@tailwindcss/turbopack": "^4",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
@@ -47,5 +49,14 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
-  }
+  },
+  "browserslist": [
+    "chrome >= 87",
+    "and_chr >= 87",
+    "edge >= 88",
+    "firefox >= 78",
+    "safari >= 15",
+    "ios_saf >= 15",
+    "samsung >= 14"
+  ]
 }
